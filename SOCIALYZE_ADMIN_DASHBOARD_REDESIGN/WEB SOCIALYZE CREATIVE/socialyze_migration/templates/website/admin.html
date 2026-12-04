@@ -37,35 +37,54 @@
                 <span>Dashboard</span>
             </a>
 
-            <a class="admin-nav-link" href="#statistics">
-                <span class="admin-nav-icon">▤</span>
-                <span>Ringkasan Statistik</span>
-            </a>
-
             <div class="admin-side-label">CUSTOMER MANAGEMENT</div>
 
-            <a class="admin-nav-link" href="#orders">
+            <a class="admin-nav-link" href="{% url 'admin_orders' %}">
                 <span class="admin-nav-icon">▣</span>
                 <span>Data Pesanan</span>
                 <span class="admin-nav-count">{{ total_orders }}</span>
             </a>
 
-            <a class="admin-nav-link" href="#consultations">
+            <a class="admin-nav-link" href="{% url 'admin_deliverables' %}">
+                <span class="admin-nav-icon">⇧</span>
+                <span>Kelola Hasil Layanan</span>
+           </a>
+
+
+            <a class="admin-nav-link" href="{% url 'admin_consultations' %}">
                 <span class="admin-nav-icon">✳</span>
-                <span>Konsultasi</span>
+                <span>Data Konsultasi</span>
                 <span class="admin-nav-count">{{ total_consultations }}</span>
             </a>
 
-           
+            <div class="admin-side-label">CONTENT MANAGEMENT</div>
+
             <a class="admin-nav-link" href="{% url 'admin_articles' %}">
                 <span class="admin-nav-icon">▤</span>
                 <span>Artikel</span>
             </a>
 
-            <a class="admin-nav-link" href="{% url 'admin_services' %}">
-                <span class="admin-nav-icon">✳</span>
-                <span>Kelola Layanan</span>
-            </a>
+           
+<a class="admin-nav-link" href="{% url 'admin_services' %}">
+    <span class="admin-nav-icon">✳</span>
+    <span>Kelola Layanan</span>
+</a>
+
+<a class="admin-nav-link" href="{% url 'admin_packages' %}">
+    <span class="admin-nav-icon">▧</span>
+    <span>Kelola Paket</span>
+</a>
+
+<a class="admin-nav-link" href="{% url 'admin_portfolios' %}">
+    <span class="admin-nav-icon">▣</span>
+    <span>Kelola Portofolio</span>
+</a>
+
+<a class="admin-nav-link" href="{% url 'admin_faqs' %}">
+    <span class="admin-nav-icon">?</span>
+    <span>Kelola FAQ</span>
+</a>
+
 
 
             <div class="admin-side-label">ACCOUNT</div>

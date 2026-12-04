@@ -12,6 +12,10 @@ from .models import (
     Service,
     Article,
     ArticleCategory,
+    Package,
+    Portfolio,
+    AboutContent,
+    FAQ,
 )
 
 User = get_user_model()
@@ -286,3 +290,215 @@ class ArticleForm(forms.ModelForm):
             self.save_m2m()
 
         return article
+
+
+class PackageForm(forms.ModelForm):
+
+    main_features = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={
+            'rows': 5,
+            'placeholder': 'Masukkan satu fitur per baris'
+        })
+    )
+
+    detail_features = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={
+            'rows': 7,
+            'placeholder': 'Masukkan satu fitur per baris'
+        })
+    )
+
+    class Meta:
+        model = Package
+        fields = [
+            'label',
+            'name',
+            'description',
+            'price',
+            'price_period',
+            'main_features',
+            'detail_features',
+            'is_featured',
+            'is_active',
+            'display_order',
+        ]
+
+        labels = {
+            'label': 'Label paket',
+            'name': 'Nama paket',
+            'description': 'Deskripsi paket',
+            'price': 'Harga paket',
+            'price_period': 'Periode harga',
+            'main_features': 'Fitur utama',
+            'detail_features': 'Fitur tambahan',
+            'is_featured': 'Tandai sebagai paket populer',
+            'is_active': 'Tampilkan paket',
+            'display_order': 'Urutan tampilan',
+        }
+
+        widgets = {
+            'label': forms.TextInput(attrs={
+                'placeholder': 'Contoh: STARTER BRANDING'
+            }),
+            'name': forms.TextInput(attrs={
+                'placeholder': 'Contoh: Paket Starter Branding'
+            }),
+            'description': forms.Textarea(attrs={
+                'rows': 3
+            }),
+            'price': forms.NumberInput(attrs={
+                'min': 0
+            }),
+            'price_period': forms.TextInput(attrs={
+                'placeholder': 'Contoh: / project atau / bulan'
+            }),
+            'display_order': forms.NumberInput(attrs={
+                'min': 0
+            }),
+        }
+
+    def clean_main_features(self):
+        value = self.cleaned_data.get('main_features', '')
+        return [
+            item.strip()
+            for item in value.splitlines()
+            if item.strip()
+        ]
+
+    def clean_detail_features(self):
+        value = self.cleaned_data.get('detail_features', '')
+        return [
+            item.strip()
+            for item in value.splitlines()
+            if item.strip()
+        ]
+
+
+class PortfolioForm(forms.ModelForm):
+    class Meta:
+        model = Portfolio
+        fields = [
+            'title',
+            'category',
+            'year',
+            'description',
+            'image',
+            'project_url',
+            'is_active',
+            'display_order',
+        ]
+
+        labels = {
+            'title': 'Nama proyek',
+            'category': 'Kategori portofolio',
+            'year': 'Tahun proyek',
+            'description': 'Deskripsi proyek',
+            'image': 'Gambar portofolio',
+            'project_url': 'Link proyek',
+            'is_active': 'Tampilkan portofolio',
+            'display_order': 'Urutan tampilan',
+        }
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'placeholder': 'Contoh: Bold Identity'
+            }),
+            'category': forms.TextInput(attrs={
+                'placeholder': 'Contoh: Branding'
+            }),
+            'year': forms.TextInput(attrs={
+                'placeholder': '2026'
+            }),
+            'description': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'Ceritakan proyek ini'
+            }),
+            'image': forms.ClearableFileInput(attrs={
+                'accept': 'image/*'
+            }),
+            'project_url': forms.URLInput(attrs={
+                'placeholder': 'https://contoh.com'
+            }),
+            'display_order': forms.NumberInput(attrs={
+                'min': 0
+            }),
+        }
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+
+        if image and image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                'Ukuran gambar maksimal 5 MB.'
+            )
+
+        return image
+
+
+class AboutContentForm(forms.ModelForm):
+    class Meta:
+        model = AboutContent
+        fields = [
+            'eyebrow',
+            'title',
+            'description',
+            'button_text',
+            'button_url',
+        ]
+
+        labels = {
+            'eyebrow': 'Label kecil',
+            'title': 'Judul Tentang',
+            'description': 'Deskripsi Socialyze',
+            'button_text': 'Teks tombol',
+            'button_url': 'Link tombol',
+        }
+
+        widgets = {
+            'eyebrow': forms.TextInput(attrs={
+                'placeholder': 'A LITTLE ABOUT US'
+            }),
+            'title': forms.TextInput(attrs={
+                'placeholder': 'Creative minds. Real connection.'
+            }),
+            'description': forms.Textarea(attrs={
+                'rows': 5
+            }),
+            'button_text': forms.TextInput(),
+            'button_url': forms.TextInput(attrs={
+                'placeholder': '#contact'
+            }),
+        }
+
+
+class FAQForm(forms.ModelForm):
+    class Meta:
+        model = FAQ
+        fields = [
+            'question',
+            'answer',
+            'display_order',
+            'is_active',
+        ]
+
+        labels = {
+            'question': 'Pertanyaan',
+            'answer': 'Jawaban',
+            'display_order': 'Urutan tampil',
+            'is_active': 'Tampilkan FAQ',
+        }
+
+        widgets = {
+            'question': forms.TextInput(attrs={
+                'placeholder': 'Masukkan pertanyaan'
+            }),
+            'answer': forms.Textarea(attrs={
+                'rows': 5,
+                'placeholder': 'Masukkan jawaban'
+            }),
+            'display_order': forms.NumberInput(attrs={
+                'min': 0
+            }),
+        }

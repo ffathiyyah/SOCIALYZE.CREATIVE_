@@ -18,6 +18,8 @@
 <form method="post">
     {% csrf_token %}
 
+    <input type="hidden" name="next" value="{{ next_url }}">
+
     {% for field in form %}
         <label for="{{ field.id_for_label }}">
             {{ field.label }}
@@ -37,7 +39,7 @@
     <div class="auth-actions">
         <button type="submit">Daftar</button>
 
-        <a href="{% url 'user_login' %}">
+        <a href="{% url 'user_login' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">
             Sudah punya akun? Login
         </a>
     </div>

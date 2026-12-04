@@ -16,6 +16,8 @@
 <form method="post">
     {% csrf_token %}
 
+    <input type="hidden" name="next" value="{{ next_url }}">
+
     <label for="username">Username</label>
     <input
         id="username"
@@ -36,7 +38,7 @@
     <div class="auth-actions">
         <button type="submit">Login</button>
 
-        <a href="{% url 'register' %}">
+        <a href="{% url 'register' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">
             Daftar pengguna
         </a>
     </div>

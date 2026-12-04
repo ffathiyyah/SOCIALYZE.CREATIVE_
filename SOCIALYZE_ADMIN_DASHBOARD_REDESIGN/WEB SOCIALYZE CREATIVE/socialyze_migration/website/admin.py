@@ -1,6 +1,23 @@
 
 from django.contrib import admin
-from .models import Order, Consultation, UserProfile
+from .models import (
+    Order,
+    OrderDeliverable,
+    Consultation,
+    UserProfile,
+)
+
+
+class OrderDeliverableInline(admin.TabularInline):
+    model = OrderDeliverable
+    extra = 1
+    fields = (
+        'title',
+        'file',
+        'note',
+        'uploaded_at',
+    )
+    readonly_fields = ('uploaded_at',)
 
 
 @admin.register(Order)
@@ -37,12 +54,20 @@ class OrderAdmin(admin.ModelAdmin):
         'paid_at',
     )
 
+    inlines = [OrderDeliverableInline]
+
 
 @admin.register(Consultation)
 class ConsultationAdmin(admin.ModelAdmin):
     list_display = (
-        'reference', 'name', 'email', 'service', 'status', 'created_at'
+        'reference',
+        'name',
+        'email',
+        'service',
+        'status',
+        'created_at',
     )
+
     list_filter = ('status', 'service', 'created_at')
     search_fields = ('reference', 'name', 'email', 'service')
     readonly_fields = ('reference', 'created_at')

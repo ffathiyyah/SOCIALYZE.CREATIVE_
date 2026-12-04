@@ -1,0 +1,54 @@
+
+{% extends "website/admin.html" %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="admin-page-header">
+        <div>
+            <p class="eyebrow">CONTENT MANAGEMENT</p>
+            <h1>Kelola Tentang</h1>
+            <p>Atur informasi tentang Socialyze yang tampil di halaman utama.</p>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.eyebrow.id_for_label }}">Label kecil</label>
+                {{ form.eyebrow }}
+                {{ form.eyebrow.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Judul Tentang</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Deskripsi Socialyze</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.button_text.id_for_label }}">Teks tombol</label>
+                {{ form.button_text }}
+                {{ form.button_text.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.button_url.id_for_label }}">Link tombol</label>
+                {{ form.button_url }}
+                {{ form.button_url.errors }}
+            </div>
+
+            <button type="submit" class="button button-primary">
+                Simpan Perubahan
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

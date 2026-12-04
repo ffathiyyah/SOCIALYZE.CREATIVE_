@@ -1,0 +1,98 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} — Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        body {
+            background: #f7f0d2;
+            color: #291b14;
+            font-family: Arial, sans-serif;
+            padding: 30px 16px;
+        }
+        .form-container {
+            max-width: 760px;
+            margin: 30px auto;
+            background: #fff8ca;
+            padding: 30px;
+            border-radius: 14px;
+        }
+        h1 { margin-top: 0; }
+        .field { margin-bottom: 20px; }
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #c9bfa0;
+            border-radius: 7px;
+            background: white;
+        }
+        .field textarea { min-height: 110px; }
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        .actions button, .actions a {
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .save { background: #6b0b0d; color: white; }
+        .cancel { background: #e6ddbd; color: #291b14; }
+        .errorlist { color: #b00020; }
+        img.preview { max-width: 180px; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h1>{{ page_title }}</h1>
+    <p>Isi informasi portofolio Socialyze di bawah ini.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+                <small>{{ field.help_text }}</small>
+            {% endif %}
+
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+
+        {% if portfolio and portfolio.image %}
+            <div class="field">
+                <label>Gambar saat ini</label>
+                <img class="preview" src="{{ portfolio.image.url }}" alt="Gambar portofolio saat ini">
+            </div>
+        {% endif %}
+
+        <div class="actions">
+            <button class="save" type="submit">Simpan Portofolio</button>
+            <a class="cancel" href="{% url 'admin_portfolios' %}">Batal</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload Hasil Project | Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        .manage-page{max-width:950px;margin:35px auto;padding:0 22px;color:#291b14}
+        .manage-card{background:#fffdf7;border:1px solid #e9dfca;border-radius:15px;padding:25px;margin-bottom:20px}
+        .manage-page h1,.manage-page h2{color:#430709}
+        .manage-page label{display:block;font-weight:700;font-size:13px;margin:17px 0 8px}
+        .manage-page input,.manage-page textarea,.manage-page select{width:100%;padding:13px;border:1px solid #ded3c0;border-radius:8px;background:white;font:inherit}
+        .manage-page textarea{min-height:110px;resize:vertical}
+        .manage-btn{border:0;background:#6b0b0d;color:#fff8ca;padding:13px 20px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin-top:18px}
+        .manage-btn:hover{background:#430709}
+        .manage-muted{color:#75665a;font-size:13px;line-height:1.8}
+        .manage-file{border-top:1px solid #e9dfca;padding:15px 0}
+        .manage-file:first-child{border-top:0}
+        .manage-alert{padding:12px 15px;border-radius:8px;background:#f5edcf;margin:12px 0}
+    </style>
+</head>
+<body class="admin-page">
+<main class="manage-page">
+
+    <p class="manage-muted">SOCIALYZE / KELOLA HASIL LAYANAN</p>
+    <h1>Kelola Hasil Project</h1>
+    <p class="manage-muted">Unggah hasil pekerjaan untuk pelanggan yang dipilih.</p>
+
+    <a href="{% url 'admin_deliverables' %}" class="manage-btn">← Kembali ke daftar pesanan</a>
+
+    <section class="manage-card" style="margin-top:22px">
+        <h2>Informasi Pesanan</h2>
+        <p><strong>Nomor pesanan:</strong> {{ order.reference }}</p>
+        <p><strong>Nama pelanggan:</strong> {{ order.name }}</p>
+        <p><strong>Email:</strong> {{ order.email }}</p>
+        <p><strong>Status pembayaran:</strong> {{ order.get_payment_status_display }}</p>
+        <p><strong>Total:</strong> Rp{{ order.total }}</p>
+    </section>
+
+    <section class="manage-card">
+        <h2>Perbarui Status Project</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_status">
+
+            <label for="status">Status pengerjaan</label>
+            <select name="status" id="status" required>
+                {% for value,label in status_choices %}
+                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button class="manage-btn" type="submit">Simpan Status</button>
+        </form>
+    </section>
+
+    <section class="manage-card">
+        <h2>Upload Hasil Pekerjaan</h2>
+        <p class="manage-muted">
+            Kamu dapat memilih beberapa file sekaligus. Judul dan catatan
+            yang diisi akan diterapkan pada setiap file yang diunggah.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="upload_files">
+
+            <label for="title">Judul hasil pekerjaan</label>
+            <input type="text" id="title" name="title"
+                   placeholder="Contoh: Desain Konten Instagram">
+
+            <label for="files">Pilih file hasil pekerjaan</label>
+            <input type="file" id="files" name="files" multiple required>
+
+            <label for="note">Catatan untuk pelanggan</label>
+            <textarea id="note" name="note"
+                      placeholder="Tuliskan keterangan hasil pekerjaan..."></textarea>
+
+            <button class="manage-btn" type="submit">Upload Hasil Project</button>
+        </form>
+    </section>
+
+    <section class="manage-card">
+        <h2>File yang Sudah Diunggah</h2>
+
+        {% for item in deliverables %}
+        <div class="manage-file">
+            <strong>{{ item.title }}</strong>
+            <p class="manage-muted">
+                {{ item.file.name }}<br>
+                Diunggah {{ item.uploaded_at|date:"d F Y, H:i" }}
+            </p>
+            {% if item.note %}
+                <p>{{ item.note|linebreaksbr }}</p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="manage-muted">
+            Belum ada file yang diunggah untuk pesanan ini.
+        </p>
+        {% endfor %}
+    </section>
+
+</main>
+</body>
+</html>

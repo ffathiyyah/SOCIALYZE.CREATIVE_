@@ -1,1 +1,542 @@
-{% extends 'website/auth_base.html' %}{% block content %}<p class="eyebrow">USER AREA</p><h1>Dashboard Pengguna</h1><p>Halo, <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>. Dari halaman ini kamu bisa memperbarui profil dan melihat pesanan yang menggunakan email akunmu.</p><h2>Perbarui profil pengguna</h2><form method="post">{% csrf_token %}{% for field in user_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-errors">{{ error }}</div>{% endfor %}{% endfor %}{% for field in profile_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-errors">{{ error }}</div>{% endfor %}{% endfor %}<div class="auth-actions"><button type="submit">Simpan perubahan profil</button></div></form><h2 style="margin-top:32px">Riwayat pesanan</h2>{% if orders %}<div class="auth-table-wrap"><table class="auth-table"><thead><tr><th>Referensi</th><th>Tanggal</th><th>Total</th><th>Status</th></tr></thead><tbody>{% for order in orders %}<tr><td>{{ order.reference }}</td><td>{{ order.created_at|date:'d M Y' }}</td><td>Rp{{ order.total }}</td><td>{{ order.status }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Belum ada pesanan yang terhubung dengan email akun ini.</p>{% endif %}<div class="auth-actions"><a href="{% url 'home' %}">Kembali ke website</a></div>{% endblock %}
+
+{% extends 'website/auth_base.html' %}
+
+{% block content %}
+
+<style>
+/* CLIENT PORTAL SOCIALYZE */
+body:has(.client-dashboard) {
+    background: #f7f0e5;
+}
+
+body:has(.client-dashboard) .auth-wrap {
+    width: 100%;
+    max-width: 1180px;
+    padding: 30px 20px;
+}
+
+body:has(.client-dashboard) .auth-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.client-dashboard {
+    color: #291b14;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.client-dashboard * {
+    box-sizing: border-box;
+}
+
+.client-hero {
+    background: #430709;
+    color: #fff8ca;
+    padding: 38px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.client-hero .eyebrow {
+    color: #d5de85;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.client-hero h1 {
+    color: #fff8ca;
+    font-size: clamp(27px, 4vw, 42px);
+    margin: 12px 0;
+}
+
+.client-hero p {
+    color: #f7e9d8;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+.client-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+    color: #8a2929;
+    text-transform: uppercase;
+}
+
+.client-section {
+    background: #fffdf7;
+    border: 1px solid #e9dfca;
+    border-radius: 16px;
+    padding: 26px;
+    margin-bottom: 24px;
+}
+
+.client-section h2 {
+    color: #430709;
+    margin: 8px 0 20px;
+    font-size: 22px;
+}
+
+.client-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.client-stat {
+    background: #fffdf7;
+    border: 1px solid #e9dfca;
+    padding: 22px;
+    border-radius: 14px;
+}
+
+.client-stat span {
+    display: block;
+    color: #75665a;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.client-stat strong {
+    color: #430709;
+    font-size: 29px;
+}
+
+.client-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.client-form-grid label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #49372d;
+}
+
+.client-form-grid input,
+.client-form-grid select,
+.client-form-grid textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #ded3c0;
+    border-radius: 9px;
+    background: #fff;
+    color: #291b14;
+    font: inherit;
+}
+
+.client-form-grid input:focus,
+.client-form-grid select:focus,
+.client-form-grid textarea:focus {
+    outline: 2px solid #d5de85;
+    border-color: #6b0b0d;
+}
+
+.client-form-full {
+    grid-column: 1 / -1;
+}
+
+.client-button {
+    display: inline-block;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    background: #6b0b0d;
+    color: #fff8ca;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.client-button:hover {
+    background: #430709;
+}
+
+.client-order {
+    border: 1px solid #e8deca;
+    border-radius: 13px;
+    padding: 22px;
+    margin-top: 16px;
+    background: #fffefa;
+}
+
+.client-order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.client-order h3 {
+    color: #430709;
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.client-order p {
+    color: #75665a;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 5px 0;
+}
+
+.client-status {
+    display: inline-block;
+    background: #f0eddf;
+    color: #62512d;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.client-status-done {
+    background: #e6efd1;
+    color: #355522;
+}
+
+.client-status-cancel {
+    background: #f7e2df;
+    color: #8b2922;
+}
+
+.client-order-divider {
+    border: 0;
+    border-top: 1px solid #eee5d7;
+    margin: 18px 0;
+}
+
+.client-files {
+    background: #f8f4e9;
+    padding: 17px;
+    border-radius: 10px;
+    margin-top: 14px;
+}
+
+.client-files h4 {
+    color: #430709;
+    margin: 0 0 12px;
+}
+
+.client-file-item {
+    padding: 12px 0;
+    border-top: 1px solid #e5dac7;
+}
+
+.client-file-item:first-of-type {
+    border-top: 0;
+}
+
+.client-file-item strong {
+    color: #291b14;
+}
+
+.client-file-item a {
+    display: inline-block;
+    margin-top: 8px;
+    color: #6b0b0d;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.client-empty {
+    background: #f8f4e9;
+    border-radius: 10px;
+    padding: 22px;
+    color: #75665a;
+    line-height: 1.7;
+}
+
+/* KONSULTASI PENGGUNA */
+.client-consultation {
+    background: #fffdf7;
+    border: 1px solid #e9dfca;
+    border-radius: 16px;
+    padding: 26px;
+    margin-bottom: 24px;
+}
+
+.client-consultation h2 {
+    color: #430709;
+    margin: 8px 0 12px;
+    font-size: 22px;
+}
+
+.client-consultation p {
+    color: #75665a;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.client-consultation-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+    padding: 12px 18px;
+    background: #6b0b0d;
+    color: #fff8ca;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.client-consultation-link:hover {
+    background: #430709;
+    color: #fff8ca;
+}
+
+.client-footer {
+    text-align: center;
+    padding: 12px 0 25px;
+}
+
+.client-footer a {
+    color: #6b0b0d;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.client-error {
+    color: #a32626;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+@media (max-width: 650px) {
+    .client-hero {
+        padding: 25px;
+    }
+
+    .client-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .client-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .client-form-full {
+        grid-column: auto;
+    }
+
+    .client-section {
+        padding: 19px;
+    }
+}
+</style>
+
+<div class="client-dashboard">
+
+    <!-- HEADER -->
+    <section class="client-hero">
+        <p class="eyebrow">SOCIALYZE / CLIENT PORTAL</p>
+
+        <h1>Welcome back, {{ request.user.get_full_name|default:request.user.username }}.</h1>
+
+        <p>
+            Selamat datang di ruang pelanggan Socialyze.
+            Pantau perkembangan pesanan, perbarui informasi akun,
+            dan unduh hasil pekerjaanmu melalui halaman ini.
+        </p>
+    </section>
+
+    <!-- RINGKASAN -->
+    <div class="client-stats">
+        <div class="client-stat">
+            <span>Total Pesanan</span>
+            <strong>{{ total_orders|default:0 }}</strong>
+        </div>
+
+        <div class="client-stat">
+            <span>Pesanan Berjalan</span>
+            <strong>{{ active_orders|default:0 }}</strong>
+        </div>
+
+        <div class="client-stat">
+            <span>Pesanan Selesai</span>
+            <strong>{{ completed_orders|default:0 }}</strong>
+        </div>
+    </div>
+
+    <!-- PROFIL -->
+    <section class="client-section">
+        <p class="client-label">Account Settings</p>
+        <h2>Informasi Profil</h2>
+
+        <p style="color:#75665a;font-size:13px;margin-bottom:22px;">
+            Pastikan informasi akunmu selalu benar dan terbaru.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="client-form-grid">
+
+                {% for field in user_form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="client-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                {% for field in profile_form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <div class="client-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div style="margin-top:22px;">
+                <button type="submit" class="client-button">
+                    Simpan Perubahan Profil
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- RIWAYAT PESANAN -->
+    <section class="client-section">
+        <p class="client-label">Order Management</p>
+        <h2>Riwayat Pesanan</h2>
+
+        {% if orders %}
+
+            {% for order in orders %}
+
+                <div class="client-order">
+
+                    <div class="client-order-top">
+                        <div>
+                            <h3>{{ order.reference }}</h3>
+
+                            <p>
+                                Tanggal pesanan:
+                                {{ order.created_at|date:'d F Y' }}
+                            </p>
+
+                            <p>
+                                Total pembayaran:
+                                <strong style="color:#430709;">
+                                    Rp{{ order.total }}
+                                </strong>
+                            </p>
+                        </div>
+
+                        <div>
+                            {% if order.status == "Selesai" %}
+                                <span class="client-status client-status-done">
+                                    ✓ SELESAI
+                                </span>
+                            {% elif order.status == "Dibatalkan" %}
+                                <span class="client-status client-status-cancel">
+                                    DIBATALKAN
+                                </span>
+                            {% else %}
+                                <span class="client-status">
+                                    {{ order.status|upper }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="client-order-divider">
+
+                    <div class="client-files">
+                        <h4>File Hasil Pekerjaan</h4>
+
+                        {% with files=order.deliverables.all %}
+
+                            {% if files %}
+
+                                {% for item in files %}
+                                    <div class="client-file-item">
+
+                                        <strong>{{ item.title }}</strong>
+
+                                        {% if item.note %}
+                                            <p>{{ item.note|linebreaksbr }}</p>
+                                        {% endif %}
+
+                                        <p>
+                                            Diunggah:
+                                            {{ item.uploaded_at|date:'d F Y, H:i' }}
+                                        </p>
+
+                                        <a href="{% url 'download_order_deliverable' item.id %}">
+                                            ↓ Unduh File
+                                        </a>
+
+                                    </div>
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p>
+                                    Belum ada file hasil pekerjaan yang diunggah.
+                                    Admin Socialyze akan menambahkan hasil pekerjaan
+                                    di sini setelah tersedia.
+                                </p>
+
+                            {% endif %}
+
+                        {% endwith %}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="client-empty">
+                <strong>Belum ada pesanan.</strong>
+                <p>
+                    Pesanan yang kamu buat melalui website Socialyze
+                    akan ditampilkan di halaman ini.
+                </p>
+                <a href="{% url 'home' %}" class="client-button">
+                    Lihat Layanan Socialyze
+                </a>
+            </div>
+
+        {% endif %}
+    </section>
+
+    <div class="client-footer">
+        <a href="{% url 'home' %}">← Kembali ke Website Socialyze</a>
+    </div>
+
+</div>
+
+{% endblock %}

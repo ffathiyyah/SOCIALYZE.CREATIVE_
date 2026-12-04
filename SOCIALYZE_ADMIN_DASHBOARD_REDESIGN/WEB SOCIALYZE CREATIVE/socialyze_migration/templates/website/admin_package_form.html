@@ -1,0 +1,220 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} — Socialyze</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            font-family: 'Space Grotesk', sans-serif;
+            background: #f7f0d2;
+            color: #430709;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .panel {
+            background: #fff8ca;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #e4d8a9;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 25px 0 15px;
+        }
+
+        .muted {
+            color: #806b62;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input:not([type="checkbox"]),
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8cba4;
+            border-radius: 6px;
+            background: #fffdf0;
+            color: #430709;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: 2px solid #d5de85;
+            border-color: #6b0b0d;
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-field label {
+            margin: 0;
+        }
+
+        .help {
+            color: #806b62;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .error {
+            color: #a01919;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            background: #6b0b0d;
+            color: white;
+            font-family: inherit;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #430709;
+        }
+
+        .secondary {
+            background: #e9dfbd;
+            color: #430709;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .message {
+            background: #f8dddd;
+            color: #8a1717;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 18px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>{{ page_title }}</h1>
+
+    <p class="muted">
+        Isi informasi paket yang akan ditampilkan pada website Socialyze Creative.
+    </p>
+
+    <section class="panel">
+
+        {% if form.non_field_errors %}
+            <div class="message">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    <div class="checkbox-field">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                    </div>
+                {% else %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="help">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <div class="actions">
+                <button type="submit" class="button">
+                    {{ button_text }}
+                </button>
+
+                <a href="{% url 'admin_packages' %}" class="button secondary">
+                    Batal
+                </a>
+            </div>
+        </form>
+
+    </section>
+</div>
+</body>
+</html>

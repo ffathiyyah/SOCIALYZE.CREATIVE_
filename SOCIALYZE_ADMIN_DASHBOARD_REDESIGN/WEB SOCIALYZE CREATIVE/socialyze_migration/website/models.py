@@ -204,3 +204,169 @@ class Service(models.Model):
 
     def __str__(self):
         return self.name
+
+class Package(models.Model):
+    label = models.CharField(max_length=100)
+    name = models.CharField(max_length=150)
+    description = models.TextField()
+    price = models.PositiveBigIntegerField()
+    price_period = models.CharField(max_length=30, blank=True)
+
+    main_features = models.JSONField(default=list)
+    detail_features = models.JSONField(default=list)
+
+    is_featured = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'website_package'
+        ordering = ['display_order', 'id']
+        verbose_name = 'Paket'
+        verbose_name_plural = 'Paket'
+
+    def __str__(self):
+        return self.name
+
+
+class Portfolio(models.Model):
+    title = models.CharField(max_length=150)
+    category = models.CharField(
+        max_length=100,
+        help_text='Contoh: Branding, Social Media, atau Content'
+    )
+    year = models.CharField(max_length=4, default='2026')
+    description = models.TextField(blank=True)
+
+    image = models.ImageField(
+        upload_to='portfolios/',
+        blank=True,
+        null=True
+    )
+
+    project_url = models.URLField(
+        max_length=1000,
+        blank=True,
+        null=True
+    )
+
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'website_portfolio'
+        ordering = ['display_order', 'id']
+        verbose_name = 'Portofolio'
+        verbose_name_plural = 'Portofolio'
+
+    def __str__(self):
+        return self.title
+
+
+class AboutContent(models.Model):
+    eyebrow = models.CharField(
+        max_length=100,
+        default='A LITTLE ABOUT US'
+    )
+    title = models.CharField(
+        max_length=200,
+        default='Creative minds. Real connection.'
+    )
+    description = models.TextField(
+        default='Socialyze adalah creative agency untuk UMKM yang ingin tampil lebih percaya diri. Kami percaya desain yang baik bukan hanya terlihat menarik, tetapi juga membantu brand berkomunikasi dengan orang yang tepat.'
+    )
+    button_text = models.CharField(
+        max_length=100,
+        default='Let’s make something ↗'
+    )
+    button_url = models.CharField(
+        max_length=200,
+        default='#contact'
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'website_aboutcontent'
+        verbose_name = 'Konten Tentang'
+        verbose_name_plural = 'Konten Tentang'
+
+    def __str__(self):
+        return 'Konten Tentang Socialyze'
+
+
+class FAQ(models.Model):
+    question = models.CharField(max_length=300)
+    answer = models.TextField()
+    display_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'website_faq'
+        ordering = ['display_order', 'id']
+        verbose_name = 'FAQ'
+        verbose_name_plural = 'FAQ'
+
+    def __str__(self):
+        return self.question
+
+
+class OrderDeliverable(models.Model):
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='deliverables'
+    )
+
+    title = models.CharField(max_length=200)
+    file = models.FileField(upload_to='order_deliverables/')
+    note = models.TextField(blank=True)
+
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return f'{self.title} - {self.order.reference}'
+
+class ConsultationMessage(models.Model):
+    SENDER_CHOICES = [
+        ('admin', 'Admin Socialyze'),
+        ('user', 'Pengguna'),
+    ]
+
+    consultation = models.ForeignKey(
+        Consultation,
+        on_delete=models.CASCADE,
+        related_name='messages'
+    )
+
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
+    sender_role = models.CharField(
+        max_length=10,
+        choices=SENDER_CHOICES
+    )
+
+    message = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.consultation.reference} - {self.sender_role}'

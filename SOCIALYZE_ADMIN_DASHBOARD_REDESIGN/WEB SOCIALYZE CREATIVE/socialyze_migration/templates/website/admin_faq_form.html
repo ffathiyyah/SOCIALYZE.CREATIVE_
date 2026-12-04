@@ -1,0 +1,59 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }} | Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        .faq-form-page{max-width:750px;margin:40px auto;padding:0 22px;color:#291b14}
+        .faq-form-card{background:#fffdf7;border:1px solid #e9dfca;border-radius:15px;padding:28px}
+        .faq-form-page h1{color:#430709}
+        .faq-form-page label{display:block;font-weight:700;margin:18px 0 8px}
+        .faq-form-page input[type="text"],.faq-form-page input[type="number"],.faq-form-page textarea{
+            width:100%;padding:13px;border:1px solid #ded3c0;border-radius:8px;font:inherit
+        }
+        .faq-form-page textarea{min-height:150px}
+        .faq-submit{background:#6b0b0d;color:#fff8ca;border:0;padding:13px 20px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:20px}
+        .faq-back{display:inline-block;margin-bottom:20px;color:#6b0b0d;font-weight:bold;text-decoration:none}
+        .faq-errors{color:#b3261e;font-size:13px}
+    </style>
+</head>
+<body class="admin-page">
+<main class="faq-form-page">
+    <a class="faq-back" href="{% url 'admin_faqs' %}">← Kembali ke Kelola FAQ</a>
+
+    <div class="faq-form-card">
+        <p> SOCIALYZE / CONTENT MANAGEMENT </p>
+        <h1>{{ page_title }}</h1>
+        <p>Isi pertanyaan dan jawaban yang akan ditampilkan di website.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label for="{{ form.question.id_for_label }}">Pertanyaan</label>
+            {{ form.question }}
+            <div class="faq-errors">{{ form.question.errors }}</div>
+
+            <label for="{{ form.answer.id_for_label }}">Jawaban</label>
+            {{ form.answer }}
+            <div class="faq-errors">{{ form.answer.errors }}</div>
+
+            <label for="{{ form.display_order.id_for_label }}">Urutan tampil</label>
+            {{ form.display_order }}
+            <div class="faq-errors">{{ form.display_order.errors }}</div>
+
+            <label>
+                {{ form.is_active }}
+                Tampilkan FAQ di website
+            </label>
+            <div class="faq-errors">{{ form.is_active.errors }}</div>
+
+            <button class="faq-submit" type="submit">Simpan FAQ</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

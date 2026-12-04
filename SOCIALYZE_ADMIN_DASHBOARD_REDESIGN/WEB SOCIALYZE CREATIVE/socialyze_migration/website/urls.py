@@ -11,6 +11,33 @@ urlpatterns = [
         views.public_article_detail,
         name='public_article_detail'
     ),
+      # KELOLA PAKET
+    path('dashboard/packages/', views.admin_packages, name='admin_packages'),
+    path('dashboard/packages/add/', views.admin_package_create, name='admin_package_create'),
+    path('dashboard/packages/<int:package_id>/edit/', views.admin_package_edit, name='admin_package_edit'),
+    path('dashboard/packages/<int:package_id>/delete/', views.admin_package_delete, name='admin_package_delete'),
+
+    # ==========================================
+    # KELOLA PORTOFOLIO
+    # ==========================================
+
+    path('dashboard/portfolios/', views.admin_portfolios, name='admin_portfolios'),
+    path('dashboard/portfolios/add/', views.admin_portfolio_create, name='admin_portfolio_create'),
+    path('dashboard/portfolios/<int:portfolio_id>/edit/', views.admin_portfolio_edit, name='admin_portfolio_edit'),
+    path('dashboard/portfolios/<int:portfolio_id>/delete/', views.admin_portfolio_delete, name='admin_portfolio_delete'),
+
+        # ==========================================
+    # KELOLA TENTANG
+    # ==========================================
+    path('dashboard/about/', views.admin_about, name='admin_about'),
+
+    # ==========================================
+    # KELOLA FAQ
+    # ==========================================
+    path('dashboard/faqs/', views.admin_faqs, name='admin_faqs'),
+    path('dashboard/faqs/add/', views.admin_faq_create, name='admin_faq_create'),
+    path('dashboard/faqs/<int:faq_id>/edit/', views.admin_faq_edit, name='admin_faq_edit'),
+    path('dashboard/faqs/<int:faq_id>/delete/', views.admin_faq_delete, name='admin_faq_delete'),
 
     # AUTENTIKASI
     path('register/', views.register, name='register'),
@@ -20,6 +47,19 @@ urlpatterns = [
 
     # DASHBOARD ADMIN
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/orders/', views.admin_orders, name='admin_orders'),
+    path('dashboard/consultations/', views.admin_consultations, name='admin_consultations'),
+    path(
+    'dashboard/consultations/<int:consultation_id>/status/',
+    views.update_consultation_status,
+    name='update_consultation_status'
+    ),
+    path(
+    'dashboard/consultations/<int:consultation_id>/',
+    views.admin_consultation_detail,
+    name='admin_consultation_detail'
+    ),
+    
 
     # KELOLA ARTIKEL
     path(
@@ -82,6 +122,21 @@ urlpatterns = [
 
     # DASHBOARD PENGGUNA
     path('my-dashboard/', views.user_dashboard, name='user_dashboard'),
+    path(
+    'my-dashboard/download/<int:deliverable_id>/',
+    views.download_order_deliverable,
+    name='download_order_deliverable'
+),
+path(
+    'my-dashboard/consultations/',
+    views.user_consultations,
+    name='user_consultations'
+),
+path(
+    'my-dashboard/consultations/<int:consultation_id>/',
+    views.user_consultation_detail,
+    name='user_consultation_detail'
+),
 
     # PROFIL ADMIN
     path('admin-profile/', views.admin_profile, name='admin_profile'),
@@ -115,6 +170,17 @@ path(
 
     # PENGELOLAAN PESANAN
     path(
+        'dashboard/deliverables/',
+        views.admin_deliverables,
+        name='admin_deliverables'
+    ),
+    path(
+        'dashboard/orders/<int:order_id>/deliverables/',
+        views.admin_deliverable_manage,
+        name='admin_deliverable_manage'
+    ),
+
+    path(
         'dashboard/orders/<int:order_id>/status/',
         views.update_order_status,
         name='update_order_status'
@@ -125,4 +191,5 @@ path(
         name='delete_order'
     ),
 ]
+
  

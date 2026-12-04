@@ -1,0 +1,108 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kelola Hasil Layanan | Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        .deliver-page{max-width:1200px;margin:35px auto;padding:0 24px;color:#291b14}
+        .deliver-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+        .deliver-head h1{color:#430709;margin:5px 0;font-size:32px}
+        .deliver-head p{color:#75665a}
+        .deliver-card{background:#fffdf7;border:1px solid #e9dfca;border-radius:15px;padding:22px;margin-bottom:16px}
+        .deliver-top{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+        .deliver-ref{font-family:monospace;color:#8a2929;font-size:13px}
+        .deliver-card h3{color:#430709;margin:8px 0}
+        .deliver-meta{color:#75665a;font-size:13px;line-height:1.8}
+        .deliver-pill{display:inline-block;padding:7px 12px;border-radius:30px;background:#f0eddf;font-size:12px;font-weight:bold}
+        .deliver-btn{display:inline-block;margin-top:14px;padding:11px 17px;background:#6b0b0d;color:#fff8ca;text-decoration:none;border-radius:8px;font-weight:bold}
+        .deliver-btn:hover{background:#430709}
+        .deliver-search{width:100%;max-width:420px;padding:13px;border:1px solid #ded3c0;border-radius:9px;font:inherit}
+        .deliver-empty{padding:35px;text-align:center;background:#fffdf7;border-radius:14px;color:#75665a}
+        .deliver-files{font-size:13px;color:#75665a;margin-top:12px}
+    </style>
+</head>
+<body class="admin-page">
+    <main class="deliver-page">
+        <div class="deliver-head">
+            <div>
+                <p> SOCIALYZE / CUSTOMER MANAGEMENT </p>
+                <h1>Kelola Hasil Layanan</h1>
+                <p>Pilih pesanan pelanggan untuk mengunggah hasil pekerjaan.</p>
+            </div>
+            <a href="{% url 'dashboard' %}" class="deliver-btn">← Dashboard Admin</a>
+        </div>
+
+        <input class="deliver-search" id="deliverSearch"
+               type="search" placeholder="Cari nomor pesanan, nama, atau email...">
+
+        <p style="color:#75665a;margin:18px 0">
+            Total pesanan: <strong>{{ total_orders }}</strong>
+        </p>
+
+        {% for order in orders %}
+        <article class="deliver-card deliver-item"
+                 data-search="{{ order.reference|lower }} {{ order.name|lower }} {{ order.email|lower }}">
+            <div class="deliver-top">
+                <div>
+                    <span class="deliver-ref">{{ order.reference }}</span>
+                    <h3>{{ order.name }}</h3>
+                    <div class="deliver-meta">
+                        {{ order.email }}<br>
+                        {{ order.phone }}<br>
+                        Tanggal pesanan: {{ order.created_at|date:"d F Y, H:i" }}
+                    </div>
+                </div>
+                <div>
+                    <span class="deliver-pill">{{ order.status }}</span>
+                    <p class="deliver-meta">
+                        Pembayaran: {{ order.get_payment_status_display }}<br>
+                        Total: Rp{{ order.total_display }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="deliver-files">
+                {% with files=order.deliverables.all %}
+                    {% if files %}
+                        <strong>{{ files|length }} file hasil pekerjaan telah diunggah.</strong>
+                        <ul>
+                            {% for item in files %}
+                                <li>{{ item.title }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <strong>Belum ada hasil pekerjaan yang diunggah.</strong>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <a class="deliver-btn"
+               href="{% url 'admin_deliverable_manage' order.id %}">
+                Kelola Hasil Project →
+            </a>
+        </article>
+        {% empty %}
+        <div class="deliver-empty">
+            <h3>Belum ada pesanan</h3>
+            <p>Pesanan pelanggan akan muncul di halaman ini.</p>
+        </div>
+        {% endfor %}
+    </main>
+
+    <script>
+        const searchInput = document.getElementById("deliverSearch");
+        const items = document.querySelectorAll(".deliver-item");
+
+        searchInput.addEventListener("input", function () {
+            const keyword = this.value.toLowerCase().trim();
+            items.forEach(item => {
+                item.hidden = !item.dataset.search.includes(keyword);
+            });
+        });
+    </script>
+</body>
+</html>

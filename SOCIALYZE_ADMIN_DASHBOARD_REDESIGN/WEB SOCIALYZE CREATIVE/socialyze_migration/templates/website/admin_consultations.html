@@ -1,0 +1,342 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Konsultasi — Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        .consultation-action-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .consultation-detail-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: #6b0b0d;
+            color: #fff8ca;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            transition: .2s;
+        }
+        .consultation-detail-link:hover {
+            background: #430709;
+            transform: translateY(-2px);
+        }
+        .consultation-status-area {
+            display: flex;
+            align-items: end;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+        .consultation-status-area label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .consultation-status-area select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid #d7cdb5;
+            border-radius: 7px;
+            background: #fff8ca;
+        }
+        .consultation-status-area button {
+            min-height: 40px;
+            padding: 8px 14px;
+            border: 0;
+            border-radius: 7px;
+            background: #d5de85;
+            color: #291b14;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .consultation-status-area button:hover {
+            filter: brightness(.95);
+        }
+        .consultation-reply-indicator {
+            display: inline-block;
+            margin-top: 8px;
+            color: #6b0b0d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        @media(max-width: 650px) {
+            .consultation-action-row,
+            .consultation-status-area {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .consultation-detail-link,
+            .consultation-status-area button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-page">
+<div class="admin-shell">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a class="admin-brand" href="{% url 'dashboard' %}">
+            <img src="{% static 'website/images/logo.png' %}" alt="Socialyze">
+            <span>
+                <strong>SOCIALYZE</strong>
+                <small>CREATIVE ADMIN</small>
+            </span>
+        </a>
+
+        <nav class="admin-nav">
+            <div class="admin-side-label">OVERVIEW</div>
+            <a class="admin-nav-link" href="{% url 'dashboard' %}">
+                <span class="admin-nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="admin-side-label">CUSTOMER MANAGEMENT</div>
+            <a class="admin-nav-link" href="{% url 'admin_orders' %}">
+                <span class="admin-nav-icon">▣</span>
+                <span>Data Pesanan</span>
+            </a>
+            <a class="admin-nav-link active" href="{% url 'admin_consultations' %}">
+                <span class="admin-nav-icon">✳</span>
+                <span>Data Konsultasi</span>
+                <span class="admin-nav-count">{{ total_consultations }}</span>
+            </a>
+
+            <div class="admin-side-label">CONTENT MANAGEMENT</div>
+            <a class="admin-nav-link" href="{% url 'admin_articles' %}">
+                <span class="admin-nav-icon">▤</span>
+                <span>Artikel</span>
+            </a>
+            <a class="admin-nav-link" href="{% url 'admin_services' %}">
+                <span class="admin-nav-icon">✳</span>
+                <span>Kelola Layanan</span>
+            </a>
+
+            <div class="admin-side-label">ACCOUNT</div>
+            <a class="admin-nav-link" href="{% url 'admin_profile' %}">
+                <span class="admin-nav-icon">◉</span>
+                <span>Pengaturan Akun</span>
+            </a>
+            <a class="admin-nav-link" href="{% url 'home' %}" target="_blank">
+                <span class="admin-nav-icon">↗</span>
+                <span>Lihat Website</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-bottom">
+            <div class="admin-user-chip">
+                <span class="admin-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                <span>
+                    <b>{{ request.user.username }}</b>
+                    <small>Administrator</small>
+                </span>
+            </div>
+            <form method="post" action="{% url 'staff_logout' %}">
+                {% csrf_token %}
+                <button class="admin-logout" type="submit">
+                    <span>↪</span> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-mobile-toggle" id="adminMenuToggle"
+                    type="button" aria-label="Buka menu" aria-expanded="false">
+                ☰
+            </button>
+            <div class="admin-breadcrumb">
+                SOCIALYZE <span>/</span> ADMIN <span>/</span> DATA KONSULTASI
+            </div>
+            <a class="admin-view-site" href="{% url 'home' %}" target="_blank">
+                Lihat website ↗
+            </a>
+        </header>
+
+        <div class="admin-content-wrap">
+
+            {% if messages %}
+            <div class="admin-alerts">
+                {% for message in messages %}
+                <div class="admin-alert {{ message.tags|default:'info' }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <section class="admin-welcome">
+                <div>
+                    <p class="admin-eyebrow">CUSTOMER MANAGEMENT</p>
+                    <h1>Data <em>konsultasi.</em></h1>
+                    <p class="admin-subtitle">
+                        Kelola permintaan konsultasi dan komunikasi dengan calon klien Socialyze.
+                    </p>
+                </div>
+                <div class="admin-date">
+                    <span>ADMIN SESSION</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+            </section>
+
+            <section class="admin-panel">
+                <div class="admin-panel-heading">
+                    <div>
+                        <p class="admin-eyebrow">CONSULTATION MANAGEMENT</p>
+                        <h2>Daftar konsultasi</h2>
+                        <p>Baca kebutuhan calon klien, kelola status, dan kirim balasan.</p>
+                    </div>
+                </div>
+
+                <div class="admin-table-tools">
+                    <label class="admin-search">
+                        <span>⌕</span>
+                        <input id="consultationSearch" type="search"
+                               placeholder="Cari nama, email, atau layanan...">
+                    </label>
+                    <span class="admin-result-count">
+                        {{ total_consultations }} KONSULTASI
+                    </span>
+                </div>
+
+                <div id="consultationsList">
+                    {% for consultation in consultations %}
+                    <article class="admin-order-card searchable-consultation"
+                        data-search="{{ consultation.reference|lower }} {{ consultation.name|lower }} {{ consultation.email|lower }} {{ consultation.service|lower }}">
+
+                        <div class="admin-order-main">
+                            <div>
+                                <span class="admin-order-ref">
+                                    {{ consultation.reference }}
+                                </span>
+                                <h3>{{ consultation.name }}</h3>
+                                <p>{{ consultation.email }}</p>
+                            </div>
+                            <div class="admin-order-amount">
+                                {{ consultation.service }}
+                            </div>
+                        </div>
+
+                        <div class="admin-order-meta">
+                            <span>{{ consultation.created_at|date:'d M Y, H:i' }}</span>
+                            <span>Anggaran: {{ consultation.budget }}</span>
+                        </div>
+
+                        <div class="admin-order-note">
+                            <b>Brief / Kebutuhan:</b>
+                            <p>{{ consultation.brief|linebreaksbr }}</p>
+                        </div>
+
+                        <div class="consultation-action-row">
+                            <a class="consultation-detail-link"
+                               href="{% url 'admin_consultation_detail' consultation.id %}">
+                                ✉ Buka & Balas Konsultasi
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'update_consultation_status' consultation.id %}"
+                                  class="consultation-status-area">
+                                {% csrf_token %}
+                                <div>
+                                    <label for="consultation-status-{{ consultation.id }}">
+                                        Status konsultasi
+                                    </label>
+                                    <select id="consultation-status-{{ consultation.id }}"
+                                            name="status">
+                                        {% for value, label in consultation.STATUS_CHOICES %}
+                                        <option value="{{ value }}"
+                                            {% if consultation.status == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit">Simpan status</button>
+                            </form>
+                        </div>
+                    </article>
+
+                    {% empty %}
+                    <div class="admin-empty">
+                        <span>✳</span>
+                        <h3>Belum ada konsultasi</h3>
+                        <p>Permintaan konsultasi dari pengunjung website akan muncul di sini.</p>
+                    </div>
+                    {% endfor %}
+
+                    <div class="admin-empty" id="consultationNoResults" hidden>
+                        <h3>Konsultasi tidak ditemukan</h3>
+                        <p>Coba gunakan kata kunci yang berbeda.</p>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="admin-footer">
+                <span>© {% now "Y" %} SOCIALYZE CREATIVE AGENCY</span>
+                <span>BUILT FOR BETTER BRAND EXPERIENCES ✳</span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+
+<script>
+(() => {
+    const search = document.getElementById('consultationSearch');
+    const cards = [...document.querySelectorAll('.searchable-consultation')];
+    const noResults = document.getElementById('consultationNoResults');
+
+    if (search) {
+        search.addEventListener('input', () => {
+            const query = search.value.trim().toLowerCase();
+            let visible = 0;
+
+            cards.forEach(card => {
+                const match = card.dataset.search.includes(query);
+                card.hidden = !match;
+                if (match) visible++;
+            });
+
+            if (noResults) noResults.hidden = visible !== 0;
+        });
+    }
+
+    const sidebar = document.getElementById('adminSidebar');
+    const toggle = document.getElementById('adminMenuToggle');
+    const scrim = document.getElementById('adminSidebarScrim');
+
+    const closeMenu = () => {
+        if (sidebar) sidebar.classList.remove('is-open');
+        if (scrim) scrim.classList.remove('is-visible');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    };
+
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('is-open');
+            if (scrim) scrim.classList.toggle('is-visible', open);
+            toggle.setAttribute('aria-expanded', String(open));
+        });
+    }
+
+    if (scrim) scrim.addEventListener('click', closeMenu);
+})();
+</script>
+</body>
+</html>

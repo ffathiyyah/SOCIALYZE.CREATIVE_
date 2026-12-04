@@ -1,0 +1,76 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kelola FAQ | Socialyze</title>
+    <link rel="stylesheet" href="{% static 'website/style.css' %}">
+    <style>
+        .faq-admin{max-width:1100px;margin:35px auto;padding:0 22px;color:#291b14}
+        .faq-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+        .faq-head h1{color:#430709;margin:6px 0}
+        .faq-card{background:#fffdf7;border:1px solid #e9dfca;border-radius:13px;padding:22px;margin-bottom:14px}
+        .faq-question{font-weight:700;color:#430709;font-size:17px}
+        .faq-answer{color:#75665a;line-height:1.7;margin:12px 0}
+        .faq-meta{font-size:12px;color:#75665a}
+        .faq-btn{display:inline-block;padding:10px 15px;border-radius:7px;background:#6b0b0d;color:#fff8ca;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+        .faq-delete{background:#f5e5e2;color:#8b2922}
+        .faq-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+        .faq-empty{background:#fffdf7;padding:30px;border-radius:12px;text-align:center}
+    </style>
+</head>
+<body class="admin-page">
+<main class="faq-admin">
+
+    <div class="faq-head">
+        <div>
+            <p> SOCIALYZE / CONTENT MANAGEMENT </p>
+            <h1>Kelola FAQ</h1>
+            <p>Atur pertanyaan dan jawaban yang tampil di halaman utama.</p>
+        </div>
+        <div>
+            <a href="{% url 'dashboard' %}" class="faq-btn">← Dashboard</a>
+            <a href="{% url 'admin_faq_create' %}" class="faq-btn">+ Tambah FAQ</a>
+        </div>
+    </div>
+
+    <div class="faq-card">
+        <strong>Total FAQ: {{ total_faqs }}</strong>
+    </div>
+
+    {% for faq in faqs %}
+    <article class="faq-card">
+        <div class="faq-meta">
+            URUTAN {{ faq.display_order }} ·
+            {% if faq.is_active %}AKTIF{% else %}NONAKTIF{% endif %}
+        </div>
+
+        <div class="faq-question">{{ faq.question }}</div>
+        <div class="faq-answer">{{ faq.answer|linebreaksbr }}</div>
+
+        <div class="faq-actions">
+            <a href="{% url 'admin_faq_edit' faq.id %}" class="faq-btn">
+                Edit FAQ
+            </a>
+
+            <form method="post" action="{% url 'admin_faq_delete' faq.id %}"
+                  onsubmit="return confirm('Yakin ingin menghapus FAQ ini?')">
+                {% csrf_token %}
+                <button type="submit" class="faq-btn faq-delete">
+                    Hapus FAQ
+                </button>
+            </form>
+        </div>
+    </article>
+    {% empty %}
+    <div class="faq-empty">
+        <h3>Belum ada FAQ</h3>
+        <p>Tambahkan pertanyaan yang sering diajukan pelanggan.</p>
+    </div>
+    {% endfor %}
+
+</main>
+</body>
+</html>
